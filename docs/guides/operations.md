@@ -149,13 +149,15 @@ in a selected checkout or store.
   backend records.
 - **Example:** inferrsi doctor --repo . --repo-type vllm_omni --backend mlx
 
-### Discover discrete accelerators — doctor --backend rocm|ascend
+### Discover discrete accelerators — doctor --backend rocm|ascend|metax
 
-- **Inputs:** a prepared Git checkout and its existing repo type, target Python,
-  optional repeatable --device-ids and one case-insensitive --device-model.
-- **Effect:** read-only. The bounded command runner calls `rocminfo` or
-  `npu-smi info`; the output is parsed into device records (Agent blocks, or the
-  pipe-framed NPU table) rather than searched for loose tokens.
+- **Inputs:** run from a prepared Git checkout or pass `--repo`. Supply
+  `--repo-type` for a repository descriptor and `--python` for a separate target
+  interpreter. Device IDs and the expected chip model are optional.
+- **Effect:** read-only. The bounded command runner calls `rocminfo`,
+  `npu-smi info` or `mx-smi -L`. MetaX discovery reads complete
+  `GPU#N <model> <PCI BDF> <state>` rows. It keeps a full device UUID when present
+  and rejects ambiguous IDs among the selected devices after normalization.
 - **Output:** the parsed records plus the probe facts. A requested ID and the
   requested model must match the same record; an ID appearing only in a
   temperature or power cell does not count. Empty or unrecognized output yields
@@ -163,7 +165,15 @@ in a selected checkout or store.
   is true only for a matched record.
 - **Boundary:** discovery proves that a tool reported a device, not that the
   backend, engine or kernel path is compatible. compatibility stays unverified.
+  On MetaX the same doctor call uses a read-only `mx-smi` summary for labelled
+  driver and MACA versions. It records `MACA_VISIBLE_DEVICES` and package
+  versions from target Python. MetaX environment comparisons use those facts
+  and require a full UUID for each requested device.
 - **Example:** inferrsi doctor --repo . --repo-type vllm_omni --backend ascend --device-ids 0 --device-model 910B3
+- **MetaX examples:** run `inferrsi doctor --backend metax` from the checkout
+  or pass `--repo <checkout> --device-ids <ids>` for an explicit selection.
+  Follow the [MetaX setup guide](../matex_doc/README.md) for offline Skills and
+  the serving trial.
 
 ### Browse the installed Knowledge directory
 
