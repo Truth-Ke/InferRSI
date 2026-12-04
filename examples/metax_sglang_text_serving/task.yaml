@@ -1,0 +1,38 @@
+# Schema v1 draft for a single-node MetaX SGLang serving comparison.
+# Fill identities and commands together. Import the acceptance values from
+# the frozen plan, then run task validate, task preview and plan --task.
+schema_version: 1
+
+optimization:
+  repository: null
+  candidate_repository: null
+  model: null
+  model_revision: null
+  framework: sglang
+  workload: null
+  scenario: llm.serving
+  mode: config
+  objective: null
+  plane: null
+
+environment:
+  backend: metax
+  device_ids: null
+  device_model: null
+  python: null
+  baseline_command: null
+  candidate_command: null
+  quality_command: null
+  repetitions: null
+  max_minutes: null
+
+acceptance:
+  reference: null
+  baseline_revision: null
+  metric_key: metrics.output_throughput
+  direction: maximize
+  metric_unit: tok/s
+  min_improvement_pct: null
+  comparison_scope: external_command
+  required_trial_checks: null
+  constraints: null
