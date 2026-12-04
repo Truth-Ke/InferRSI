@@ -4,7 +4,7 @@ Generated from the registry, SKILL.md frontmatter and the two maintained
 matrices. **Do not edit by hand**; regenerate after any registry, skill,
 matrix or frozen-plan change.
 
-- Input digest: `sha256:fc5ce5eec0fcde47f11e914676db1540fa2c7fb589e3bfea993b0bdc54186b03`
+- Input digest: `sha256:d59307cca9358a459e87b2908da7216f5fd4519adeca355db62996af9fcd0f92`
 - Regenerate: `python tools/build_skill_coverage.py`
 - Verify without writing: `python tools/build_skill_coverage.py --check`
 
@@ -33,17 +33,17 @@ matrix: every field is copied from an owner that already maintains it.
 
 | Measure | Value |
 |---|---|
-| Registered skill ids | 90 |
-| By category | casebooks 2, playbooks 19, systems 53, tasks 8, workflows 8 |
-| By backend | ascend 16, common 69, cuda 5 |
-| Recorded on a numbered SearchSpace resource layer | 53 |
+| Registered skill ids | 98 |
+| By category | casebooks 2, playbooks 19, systems 61, tasks 8, workflows 8 |
+| By backend | ascend 16, common 69, cuda 5, metax 8 |
+| Recorded on a numbered SearchSpace resource layer | 61 |
 | Recorded only in a supplementary guidance table (†) | 21 |
 | Resource layers explicitly not applicable | 15 |
 | Conflicting resource-layer declarations | 0 |
 | Recorded on two or more resource layers | 25 |
 | Recorded in the Reference Matrix | 74 |
 | Selected by a frozen evaluation plan | 2 |
-| `SKILL.md` documents in the library | 153 |
+| `SKILL.md` documents in the library | 161 |
 | Unregistered documents (excluded from every count above) | 63 |
 
 A complete inventory is not a coverage claim. Every registered row below
@@ -81,7 +81,7 @@ optimization is fully covered or that any procedure has measured benefit.
 | [video-diffusion-optimization](../src/inferrsi/knowledge/data/skill_library/playbooks/optimization/video-diffusion-optimization/SKILL.md) | common | Run and verify goal-driven video diffusion optimization, backend-agnostic. Use when the user asks for latency, RTF ... | Backend-agnostic video diffusion inference and serving optimization | — | 1 Accelerator † guidance: Video diffusion campaign guidance (unvalidated) | — | candidate · not_run · 0 readset(s) | no-Reference-Matrix-row, no-eval |
 | [weight-loading-optimization](../src/inferrsi/knowledge/data/skill_library/playbooks/optimization/weight-loading-optimization/SKILL.md) | common | Optimize the serving-level weight load path from storage to device: judge the load path on four dimensions (source ... | Diagnosing the serving-level weight load path from storage to device and choosing changes ... | failure_modes, input_contract, produced_artifact, refusal_point<br>6 advice | 1 Accelerator † guidance: Flare preparation and complete-session source contracts<br>2 RAM/Host † guidance: Flare preparation and complete-session source contracts; DeepSeek streamed expert-cache verification<br>3 SSD · Observe / Profile / Diagnose / Optimize / Verify † guidance: Flare preparation and complete-session source contracts; DeepSeek streamed expert-cache verification<br>4 Network · Configure / Optimize / Verify | 1 · Systems sources (Ascend/MindIE-SD @ 8481d39)<br>1 · Systems sources (NVIDIA/TensorRT-LLM @ f33e0e5fd)<br>1 · Systems sources (ascend-ai-coding/awesome-ascend-skills @ 75ec89c)<br>1 · Systems sources (foundation-model-stack/fastsafetensors @ 219e256)<br>1 · Systems sources (ggml-org/llama.cpp @ `3e390af18de1131dda27913c00511725b4274c8a` (MIT ...)<br>1 · Systems sources (mindie-agent/mindie-agent @ 6a81b41)<br>DeepSeek streamed expert-cache oracle contracts ([ronak-create/deepseek-v4-in-c](https://github.com/ronak-create/deepse ...) | candidate · not_run · 5 readset(s) | no-eval |
 
-## Registered: Systems and implementations (53)
+## Registered: Systems and implementations (61)
 
 | Skill | Backend | Declared task | Applicability | Conditions | SearchSpace layer / stage | Reference Matrix | State | Gaps |
 |---|---|---|---|---|---|---|---|---|
@@ -124,6 +124,13 @@ optimization is fully covered or that any procedure has measured benefit.
 | [lily](../src/inferrsi/knowledge/data/skill_library/systems/engines/lily/SKILL.md) | common | Investigate Lily's exact Qwen3.6-35B-A3B MLX-affine-Q4 contract, Metal state and kernels, strict greedy text API ... | Exact Lily source/checkpoint/layout/API/cache/qualification investigation; common catalog ... | failure_modes, input_contract, produced_artifact, refusal_point<br>3 advice | 1 Accelerator † guidance: Lily exact-model source contracts<br>2 RAM/Host † guidance: Lily exact-model source contracts | Lily portable AREX extraction (perplexityai/pplx-garden `lily/` @ `1ed972ed3f0bd5616c997c9507c25616c6 ...) | candidate · not_run · 2 readset(s) | no-eval |
 | [lithos-metal](../src/inferrsi/knowledge/data/skill_library/systems/engines/lithos-metal/SKILL.md) | common | Inspect Lithos Metal compilation and fusion, GPU-resident generation and DSpark state, or local serving and ... | Pinned Lithos Metal 0.1.2 source/API contracts; Apple silicon Metal runtime; model and ... | failure_modes, input_contract, produced_artifact<br>3 advice | 1 Accelerator · Diagnose / Configure / Optimize / Verify | 1 · Systems sources (lithos-ai/lithos-metal @ `6653b7df5f2c4392ec7b038960f2796b1499923f` ...) | candidate · not_run · 1 readset(s) | no-eval |
 | [local-dream](../src/inferrsi/knowledge/data/skill_library/systems/engines/local-dream/SKILL.md) | common | Audit Local Dream Android desired-versus-serving process state, remote exposure, native backend and DiT packaging/ABI ... | Selected Android app/process and native diffusion boundary contracts; common is a ... | failure_modes, input_contract, produced_artifact<br>3 advice | 2 RAM/Host † guidance: Local Dream Android diffusion source contracts | Local Dream Android diffusion boundary source (xororz/local-dream @ `db162df4d9bb6efc6595250423d8df26241f4c27` ...) | candidate · not_run · 2 readset(s) | no-eval |
+| [metax-device-health](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-device-health/SKILL.md) | metax | Check assigned MetaX devices, MACA runtime readiness, and resource ownership before starting or retrying a workload. | Enumerate assigned devices and distinguish discovery, runtime access, and availability. | — | 1 Accelerator · Diagnose / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-distributed-parallel](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-distributed-parallel/SKILL.md) | metax | Select and verify a topology-aware MetaX device group and an engine-supported serving parallelism configuration. | Bind ranks to authorized devices and validate tensor or other engine-supported ... | — | 1 Accelerator · Configure / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-model-adaptation](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-model-adaptation/SKILL.md) | metax | Prepare a model for MetaX serving and verify checkpoint loading and fixed-input outputs on the actual runtime. | Classify model startup and output problems by checkpoint, configuration, runtime, or ... | — | 1 Accelerator · Configure / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-operator-profiling](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-operator-profiling/SKILL.md) | metax | Collect and interpret an isolated MACA operator profile for a fixed invocation and compare it with a matched control. | Profile one measured operator invocation with an available MACA tool. | — | 1 Accelerator · Observe / Diagnose | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-operator-tuning](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-operator-tuning/SKILL.md) | metax | Tune a MACA kernel using correctness-first checks, fixed-shape measurements, and one testable change at a time. | Run a scoped tuning loop for an existing MACA operator or kernel. | — | 1 Accelerator · Optimize / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-performance-analysis](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-performance-analysis/SKILL.md) | metax | Diagnose MetaX serving performance by separating workload stages and mapping trace observations to a controlled ... | Attribute serving delay before proposing one bounded optimization candidate. | — | 1 Accelerator · Observe / Diagnose | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
+| [metax-sglang-readiness](../src/inferrsi/knowledge/data/skill_library/systems/platforms/metax/metax-sglang-readiness/SKILL.md) | metax | Check MetaX MACA device selection and the SGLang serving stack before a smoke test or a controlled external-command ... | Single-node SGLang text serving on a prepared MetaX MACA host. | input_contract, produced_artifact<br>2 advice | 1 Accelerator · Diagnose / Configure / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
 | [mistral-rs](../src/inferrsi/knowledge/data/skill_library/systems/engines/mistral-rs/SKILL.md) | common | Investigate mistral.rs Metal paged-attention decode layouts, prefill coordinates and workspace, actual-model prewarm ... | Selected native Metal paged decode/prefill layout/metadata/workspace and ... | failure_modes, input_contract, produced_artifact<br>3 advice | 1 Accelerator † guidance: mistral.rs Metal paged-attention source contracts<br>2 RAM/Host † guidance: mistral.rs Metal paged-attention source contracts | mistral.rs Metal paged-attention extraction (EricLBuehler/mistral.rs @ `9459891e7697238225885518119682ac8209a612` ...) | candidate · not_run · 2 readset(s) | no-eval |
 | [mlc-llm](../src/inferrsi/knowledge/data/skill_library/systems/engines/mlc-llm/SKILL.md) | common | Investigate MLC LLM compiled Metal artifact/schema, Apple target and pinned TVM module/storage/stream contracts, and ... | Selected artifact/Apple target/pinned TVM Metal consumer and KV configuration source ... | failure_modes, input_contract, produced_artifact<br>3 advice | 1 Accelerator † guidance: MLC LLM artifact, target and runtime source contracts<br>2 RAM/Host † guidance: MLC LLM artifact, target and runtime source contracts | MLC LLM compiled Metal and runtime contracts (mlc-ai/mlc-llm @ `8978ea9aec626d64096aaa92fbc89bda2e3ea802`; TVM ...) | candidate · not_run · 2 readset(s) | no-eval |
 | [mlx-swift-lm](../src/inferrsi/knowledge/data/skill_library/systems/engines/mlx-swift-lm/SKILL.md) | common | Investigate MLX Swift LM generation ownership, cancellation and settled task completion, and recurrent GatedDelta Metal ... | Selected Swift ownership/cancellation/settling and actual GatedDelta Metal/ops contracts ... | failure_modes, input_contract, produced_artifact<br>3 advice | 1 Accelerator † guidance: MLX Swift LM ownership and recurrent Metal source contracts<br>2 RAM/Host † guidance: MLX Swift LM ownership and recurrent Metal source contracts | MLX Swift LM lifecycle and recurrent Metal extraction (ml-explore/mlx-swift-lm @ `3d066d3a0ffdc7e70c476a3d31488ea62dfdd0ac` ...) | candidate · not_run · 2 readset(s) | no-eval |
@@ -138,6 +145,7 @@ optimization is fully covered or that any procedure has measured benefit.
 | [torchnpu-pinned-host-memory-lifecycle](../src/inferrsi/knowledge/data/skill_library/systems/platforms/ascend/torchnpu-pinned-host-memory-lifecycle/SKILL.md) | ascend | Diagnose TorchNPU pinned-host RAM allocation, asynchronous-copy lifetime, reuse and cache controls, then propose ... | Diagnose TorchNPU pinned-host RAM allocation, asynchronous-copy ownership/readiness ... | input_contract, produced_artifact, refusal_point<br>3 advice | 2 RAM/Host · Diagnose / Configure / Optimize / Verify | 1 · Systems sources (Ascend/pytorch (TorchNPU) @ `67511c53cd4c88014f6123de7097677e60e85faa` ...) | candidate · not_run · 1 readset(s) | no-eval |
 | [vllm-ascend](../src/inferrsi/knowledge/data/skill_library/systems/engines/vllm-ascend/SKILL.md) | ascend | Analyze vLLM Ascend v0.27.1rc1 performance and commit evolution for DeepSeek-V4, Kimi K3, MiniMax-M3 and GLM5+, fused ... | Release-pinned performance diagnosis and historical optimization analysis for ... | input_contract, produced_artifact, refusal_point<br>5 advice | 1 Accelerator † guidance: vLLM Ascend v0.27.1rc1 serving diagnosis<br>2 RAM/Host † guidance: vLLM Ascend v0.27.1rc1 serving diagnosis | vLLM Ascend v0.27.1rc1 serving scope (vllm-project/vllm-ascend at `3b31886237ed65c435e0965b10e8002ff5769766`) | candidate · not_run · 3 readset(s) | no-eval |
 | [vllm-metal](../src/inferrsi/knowledge/data/skill_library/systems/engines/vllm-metal/SKILL.md) | common | Investigate vllm-metal Apple inference through platform and native-ABI selection, paged KV/offload ownership ... | Selected plugin preparation, KV/offload ownership and speculative/deferred/dispatch ... | failure_modes, input_contract, produced_artifact<br>3 advice | 1 Accelerator † guidance: vLLM Metal selected source contracts<br>2 RAM/Host † guidance: vLLM Metal selected source contracts<br>3 SSD † guidance: vLLM Metal selected source contracts | vLLM Metal portable AREX source and CPU extraction (vllm-project/vllm-metal @ `e7df7a6ff215f99c7842552d230fdbc709835934` ...) | candidate · partial_cpu_only · 2 readset(s) | no-eval |
+| [vllm-metax](../src/inferrsi/knowledge/data/skill_library/systems/engines/vllm-metax/SKILL.md) | metax | Align a vLLM and MetaX plugin stack, verify the selected runtime, and prepare a controlled serving check. | Check the vLLM-specific MACA build and registration boundary before model or kernel ... | — | 1 Accelerator · Configure / Verify | — | candidate · unknown · 0 readset(s) | no-Reference-Matrix-row, no-eval |
 
 ## Registered: Task routing (8)
 
@@ -240,7 +248,7 @@ an entrypoint routes to procedures below it rather than adding one.
 
 ## Integrity checks
 
-- Registered ids resolve to an existing `SKILL.md`: 90 of 90.
+- Registered ids resolve to an existing `SKILL.md`: 98 of 98.
 - Duplicate ids or paths: none; `skill_catalog` rejects them before this view is built.
 - Skill links in the two matrices that do not resolve: 0.
 
@@ -250,9 +258,9 @@ an entrypoint routes to procedures below it rather than adding one.
 |---|---|
 | `no-SearchSpace-layer` | 1: husky |
 | `conflicting-SearchSpace-layer` | 0: — |
-| `no-Reference-Matrix-row` | 16: ascend-video-diffusion-optimization, audit-fixed-workload-claim, cite-check-downstream-pr, claim-contract, competitor-scan, draft-acceptance-issue, inference-task-router, rsi-evidence, task-accuracy, task-day-0, task-debug, task-derived-engine, task-independent-engine, task-performance, task-version-alignment, video-diffusion-optimization |
+| `no-Reference-Matrix-row` | 24: as listed in the Gaps column above |
 | `no-applicability` | 0: — |
-| `no-eval` | 88: as listed in the Gaps column above |
+| `no-eval` | 96: as listed in the Gaps column above |
 
 These are inventory gaps, not efficacy results. Missing layer mappings stay
 unknown unless the owner records a reasoned N/A. N/A is not coverage;

@@ -762,6 +762,69 @@
       "scripts/screen_declarations.py": "ccd7d0d55be9a47484ec3a74498d8edef8aba55287f92287775c8d82050c8932"
     }
   },
+  "metax-device-health": {
+    "header": {
+      "name": "metax-device-health",
+      "description": "Check assigned MetaX devices, MACA runtime readiness, and resource ownership before starting or retrying a workload."
+    },
+    "files": {
+      "SKILL.md": "1c8030f43422170b695a7d0df1a3f00edb748f783a8a3e8a6f4b75f737c73b44"
+    }
+  },
+  "metax-distributed-parallel": {
+    "header": {
+      "name": "metax-distributed-parallel",
+      "description": "Select and verify a topology-aware MetaX device group and an engine-supported serving parallelism configuration."
+    },
+    "files": {
+      "SKILL.md": "9a6279e2404bfa8c969632b289e30ac6004d6011997ea2f859416eccb0e14584"
+    }
+  },
+  "metax-model-adaptation": {
+    "header": {
+      "name": "metax-model-adaptation",
+      "description": "Prepare a model for MetaX serving and verify checkpoint loading and fixed-input outputs on the actual runtime."
+    },
+    "files": {
+      "SKILL.md": "a016de42890f23e56d6fccdc2c2c11e2c296e39c629abcca3bd0fc2d85e0ff61"
+    }
+  },
+  "metax-operator-profiling": {
+    "header": {
+      "name": "metax-operator-profiling",
+      "description": "Collect and interpret an isolated MACA operator profile for a fixed invocation and compare it with a matched control."
+    },
+    "files": {
+      "SKILL.md": "444d1641601dff5e212f88c221cb0885db027b400362f90077d9b1bb76319be2"
+    }
+  },
+  "metax-operator-tuning": {
+    "header": {
+      "name": "metax-operator-tuning",
+      "description": "Tune a MACA kernel using correctness-first checks, fixed-shape measurements, and one testable change at a time."
+    },
+    "files": {
+      "SKILL.md": "90baae049723ec8ebbf1d816b34d101f85880bb672edbd1b62a18d63ef0da762"
+    }
+  },
+  "metax-performance-analysis": {
+    "header": {
+      "name": "metax-performance-analysis",
+      "description": "Diagnose MetaX serving performance by separating workload stages and mapping trace observations to a controlled follow-up."
+    },
+    "files": {
+      "SKILL.md": "0be9fb1361e60c131521caa943a617b3e618b5fe433afb935f223a9eb27569a4"
+    }
+  },
+  "metax-sglang-readiness": {
+    "header": {
+      "name": "metax-sglang-readiness",
+      "description": "Check MetaX MACA device selection and the SGLang serving stack before a smoke test or a controlled external-command comparison."
+    },
+    "files": {
+      "SKILL.md": "1496eb0b38b695aa19d3158bb100a68f4629c0ab0b5440ec63e05ae3aef137f3"
+    }
+  },
   "mistral-rs": {
     "header": {
       "name": "mistral-rs",
@@ -1402,6 +1465,15 @@
       "sub-skills/qualification/references/speculation-and-pipeline.md": "64faced7f31d489e9b0c4b9523a803ff1a76dca0f9315bdc6d0b83935bd338a4",
       "sub-skills/qualification/references/troubleshooting.md": "a2e85696120ffc2af4249ac9c1e1b96320e02287e5099577c0474c025ab4f5f6",
       "sub-skills/qualification/scripts/summarize_serving_records.py": "78e660a13a6a6941d006cb11fc2f401a34f489e54273860ae6a208dca6a6a3c2"
+    }
+  },
+  "vllm-metax": {
+    "header": {
+      "name": "vllm-metax",
+      "description": "Align a vLLM and MetaX plugin stack, verify the selected runtime, and prepare a controlled serving check."
+    },
+    "files": {
+      "SKILL.md": "ad1c43fe6520637168db544c28ac72623b81a995a993fcf9ebf31fd4800a4c5c"
     }
   },
   "weight-loading-optimization": {
