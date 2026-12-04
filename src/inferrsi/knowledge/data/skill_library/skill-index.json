@@ -229,6 +229,34 @@
       "path": "systems/engines/local-dream",
       "backend": "common"
     },
+    "metax-device-health": {
+      "path": "systems/platforms/metax/metax-device-health",
+      "backend": "metax"
+    },
+    "metax-distributed-parallel": {
+      "path": "systems/platforms/metax/metax-distributed-parallel",
+      "backend": "metax"
+    },
+    "metax-model-adaptation": {
+      "path": "systems/platforms/metax/metax-model-adaptation",
+      "backend": "metax"
+    },
+    "metax-operator-profiling": {
+      "path": "systems/platforms/metax/metax-operator-profiling",
+      "backend": "metax"
+    },
+    "metax-operator-tuning": {
+      "path": "systems/platforms/metax/metax-operator-tuning",
+      "backend": "metax"
+    },
+    "metax-performance-analysis": {
+      "path": "systems/platforms/metax/metax-performance-analysis",
+      "backend": "metax"
+    },
+    "metax-sglang-readiness": {
+      "path": "systems/platforms/metax/metax-sglang-readiness",
+      "backend": "metax"
+    },
     "mistral-rs": {
       "path": "systems/engines/mistral-rs",
       "backend": "common"
@@ -356,6 +384,10 @@
     "vllm-metal": {
       "path": "systems/engines/vllm-metal",
       "backend": "common"
+    },
+    "vllm-metax": {
+      "path": "systems/engines/vllm-metax",
+      "backend": "metax"
     },
     "weight-loading-optimization": {
       "path": "playbooks/optimization/weight-loading-optimization",
