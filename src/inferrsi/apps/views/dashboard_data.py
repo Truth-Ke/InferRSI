@@ -332,9 +332,43 @@ def _events(path: Path, root: Path, expected: dict | None = None, unique_candida
     return events, corrupt, "present", unlinked, ref
 
 
+def _metax_runtime_identity(environment: dict) -> tuple | None:
+    """Require the MetaX driver and SDK facts for any serving framework."""
+    metax = environment.get("metax")
+    if not isinstance(metax, dict) or not all(
+        isinstance(metax.get(key), str) and metax[key]
+        for key in ("driver_version", "maca_version")
+    ):
+        return None
+    return (metax["driver_version"], metax["maca_version"])
+
+
+def _metax_device_identities(rows: list, devices: list) -> list | None:
+    """Resolve each requested ID to one row whose UUID is a verified identity."""
+    rows = [row for row in rows if isinstance(row, dict)]
+    uuids = [row.get("uuid") for row in rows]
+    selected = []
+    for identity in devices:
+        if isinstance(identity, str) and identity.isascii() and identity.isdecimal():
+            identity = identity.lstrip("0") or "0"
+        matches = [row for row in rows if row.get("id") == identity]
+        if len(matches) != 1:
+            return None
+        uuid, name = matches[0].get("uuid"), matches[0].get("name")
+        if not (isinstance(uuid, str) and uuid and isinstance(name, str) and name):
+            return None
+        if uuids.count(uuid) != 1:
+            return None
+        selected.append((uuid, name))
+    if len({uuid for uuid, _ in selected}) != len(selected):
+        return None
+    return selected
+
+
 def _environment_signature(environment: dict, devices: object, backend: object) -> tuple | None:
     """Compare verified device/runtime identity privately; never expose it in the view."""
-    if backend not in ("cuda", "ascend") or not isinstance(devices, list) or not devices:
+    if (backend not in ("cuda", "ascend", "metax")
+            or not isinstance(devices, list) or not devices):
         return None
     device = environment.get("device")
     host = environment.get("host")
@@ -352,29 +386,36 @@ def _environment_signature(environment: dict, devices: object, backend: object) 
     if not all(isinstance(key, str) and (value is None or isinstance(value, str))
                for key, value in packages.items()):
         return None
-    if not all(isinstance(packages.get(key), str) and packages[key] for key in ("torch", "vllm")):
-        return None
-    runtime_identity = ()
-    if backend == "ascend":
-        ascend = environment.get("ascend")
-        if not isinstance(ascend, dict) or not all(
-            isinstance(ascend.get(k), str) and ascend[k]
-            for k in ("cann_version", "firmware_version")
-        ) or not all(isinstance(packages.get(k), str) and packages[k]
-                     for k in ("torch_npu", "vllm_ascend")):
+    if backend == "metax":
+        runtime_identity = _metax_runtime_identity(environment)
+        selected = _metax_device_identities(device["devices"], devices)
+        if runtime_identity is None or selected is None:
             return None
-        runtime_identity = (ascend["cann_version"], ascend["firmware_version"])
-    selected = []
-    for identity in devices:
-        matches = [row for row in device["devices"] if isinstance(row, dict)
-                   and identity in (row.get("index"), row.get("uuid"))]
-        if len(matches) != 1:
+    else:
+        if not all(isinstance(packages.get(key), str) and packages[key]
+                   for key in ("torch", "vllm")):
             return None
-        row = matches[0]
-        fields = tuple(row.get(key) for key in ("uuid", "name", "driver_version"))
-        if not all(isinstance(value, str) and value for value in fields):
-            return None
-        selected.append(fields)
+        runtime_identity = ()
+        if backend == "ascend":
+            ascend = environment.get("ascend")
+            if not isinstance(ascend, dict) or not all(
+                isinstance(ascend.get(k), str) and ascend[k]
+                for k in ("cann_version", "firmware_version")
+            ) or not all(isinstance(packages.get(k), str) and packages[k]
+                         for k in ("torch_npu", "vllm_ascend")):
+                return None
+            runtime_identity = (ascend["cann_version"], ascend["firmware_version"])
+        selected = []
+        for identity in devices:
+            matches = [row for row in device["devices"] if isinstance(row, dict)
+                       and identity in (row.get("index"), row.get("uuid"))]
+            if len(matches) != 1:
+                return None
+            row = matches[0]
+            fields = tuple(row.get(key) for key in ("uuid", "name", "driver_version"))
+            if not all(isinstance(value, str) and value for value in fields):
+                return None
+            selected.append(fields)
     return (backend, host["platform"], target["python"], tuple(sorted(packages.items())),
             tuple(selected), runtime_identity)
 
@@ -618,6 +659,7 @@ def _run(root: Path, path: Path, candidate: dict, run_id: str | None, noise: flo
         "candidate_metadata_state": (candidate_ref.get("missing_reason", "present")
                                      if candidate_ref else "not_applicable"),
         "artifacts": refs, "_comparison_signature": signature,
+        "_requires_environment_signature": lock.get("backend") == "metax",
         "_plot_comparison_signature": (
             signature + (tuple(lock["candidate_command"]), lock["repetitions"])
             if signature is not None and isinstance(lock.get("candidate_command"), list)
@@ -809,6 +851,7 @@ def _managed_dashboard(root: Path, campaign: dict) -> dict:
             knowledge_uses=cited_knowledge(record, citations),
         )
         row.pop("_comparison_signature")
+        row.pop("_requires_environment_signature")
         rows.append(row)
         rounds.append({"round": index, "candidates": [candidate_id],
                        "decision": {"candidate_id": candidate_id, "outcome": decision}})
@@ -1020,18 +1063,24 @@ def load_dashboard(source: Path) -> dict:
                 anchors.append(row["_comparison_signature"])
     anchor = anchors[0] if len(anchors) == 1 else None
     signatures = []
+    metax_comparison = False
     for row in rows:
         signature = row.get("_comparison_signature")
         if anchor is not None:
             row["matches_profile_baseline"] = signature == anchor
         if row["improvement_pct"] is not None:
             signatures.append(signature)
-    comparison_state = "comparable" if signatures else "no_data"
-    if len(signatures) >= 2:
-        if any(signature is None for signature in signatures):
-            comparison_state = "unverified"
-        elif len(set(signatures)) != 1:
-            comparison_state = "incompatible"
+            metax_comparison |= row.get("_requires_environment_signature", False)
+    if not signatures:
+        comparison_state = "no_data"
+    elif (metax_comparison or len(signatures) >= 2) and None in signatures:
+        # A single candidate with missing environment evidence is still
+        # unverified; comparable requires a recorded identity.
+        comparison_state = "unverified"
+    elif len(set(signatures)) != 1:
+        comparison_state = "incompatible"
+    else:
+        comparison_state = "comparable"
     qualified = [row for row in rows if row["improvement_pct"] is not None
                    and row["quality"] == "passed" and row["source_verified"] is True
                    and row["state"] == "completed" and row["verdict"] in ("PASS", "FAIL")
@@ -1078,6 +1127,7 @@ def load_dashboard(source: Path) -> dict:
         sanitized_text(campaign.get("campaign_id"), "single"), rows, story)
     for row in rows:
         row.pop("_comparison_signature", None)
+        row.pop("_requires_environment_signature", None)
         row.pop("_plot_comparison_signature", None)
     collection = campaign.get("collection")
     collection = collection if isinstance(collection, dict) else {}

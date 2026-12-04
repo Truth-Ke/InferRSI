@@ -142,6 +142,174 @@ def test_ascend_identity_requires_runtime_and_firmware():
     assert _environment_signature(env, ["0"], "ascend") != first
 
 
+def metax_environment():
+    return {
+        "host": {"platform": "synthetic"},
+        "target_python": {
+            "environment": {
+                "python": "3.11",
+                "packages": {
+                    "torch": "torch-version",
+                    "sglang": "sglang-version",
+                    "sglang-kernel": "kernel-version",
+                    "triton": "triton-version",
+                    "mcoplib": "mcoplib-version",
+                },
+            }
+        },
+        "metax": {"driver_version": "driver-version", "maca_version": "maca-version"},
+        "device": {
+            "status": "available",
+            "selection_verified": True,
+            "devices": [{"id": "0", "name": "MXC500", "uuid": "GPU-example-0"}],
+        },
+    }
+
+
+def changed(environment):
+    return json.loads(json.dumps(environment))
+
+
+def test_metax_identity_tracks_stack_runtime_and_device_changes():
+    env = metax_environment()
+    first = _environment_signature(env, ["0"], "metax")
+    assert first is not None
+
+    for field, value in (("driver_version", "different-driver"),
+                         ("maca_version", "different-maca")):
+        environment = changed(env)
+        environment["metax"][field] = value
+        assert _environment_signature(environment, ["0"], "metax") != first
+
+    for package in ("torch", "sglang", "sglang-kernel", "triton", "mcoplib"):
+        environment = changed(env)
+        environment["target_python"]["environment"]["packages"][package] = "different"
+        assert _environment_signature(environment, ["0"], "metax") != first
+
+    environment = changed(env)
+    environment["device"]["devices"][0]["uuid"] = "GPU-example-other"
+    assert _environment_signature(environment, ["0"], "metax") != first
+
+    environment = changed(env)
+    environment["device"]["devices"][0]["name"] = "MXC600"
+    assert _environment_signature(environment, ["0"], "metax") != first
+
+
+def test_metax_identity_refuses_missing_or_ambiguous_evidence():
+    env = metax_environment()
+
+    for field in ("driver_version", "maca_version"):
+        environment = changed(env)
+        environment["metax"][field] = None
+        assert _environment_signature(environment, ["0"], "metax") is None
+    environment = changed(env)
+    del environment["metax"]
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+    environment = changed(env)
+    environment["device"]["devices"][0].pop("uuid")
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+    # An index or PCI address alone never becomes a cross-run identity.
+    environment = changed(env)
+    environment["device"]["devices"] = [
+        {"id": "0", "name": "MXC500", "index": "0", "pci": "0000:08:00.0"}
+    ]
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+    environment = changed(env)
+    environment["device"]["devices"].append(
+        {"id": "0", "name": "MXC500", "uuid": "GPU-example-1"})
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+    environment = changed(env)
+    environment["device"]["devices"].append(
+        {"id": "1", "name": "MXC500", "uuid": "GPU-example-0"})
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+    environment = changed(env)
+    environment["device"]["selection_verified"] = False
+    assert _environment_signature(environment, ["0"], "metax") is None
+
+
+def test_metax_identity_accepts_other_frameworks_without_sglang_packages():
+    env = metax_environment()
+    packages = env["target_python"]["environment"]["packages"] = {"vllm": "one"}
+    first = _environment_signature(env, ["0"], "metax")
+    assert first is not None
+    packages["vllm"] = "two"
+    assert _environment_signature(env, ["0"], "metax") != first
+
+    assert _environment_signature(env, ["7"], "metax") is None
+
+
+def write_single_run(root, environment, backend="metax"):
+    (root / "run.lock.json").write_text(json.dumps({
+        "model": "example-model", "model_revision": "example-revision",
+        "workload_id": "example-workload", "scenario": "http", "backend": backend,
+        "comparison_scope": "http_e2e", "baseline_command": ["python", "bench.py"],
+        "validation_command": ["python", "validate.py"], "device_ids": ["0"],
+    }))
+    (root / "repositories.lock.json").write_text(json.dumps({
+        "baseline": {"snapshot_hash": "a" * 64}}))
+    (root / "environment.json").write_text(json.dumps(environment))
+    (root / "status.json").write_text(json.dumps({"state": "completed"}))
+    (root / "evaluation.json").write_text(json.dumps({
+        "verdict": "PASS", "metric_key": "throughput", "metric_unit": "tokens/s",
+        "direction": "maximize", "improvement_pct": 5.0,
+        "baseline": {"median": 100, "range_pct_of_median": 1},
+        "candidate": {"median": 105, "range_pct_of_median": 1},
+        "source_integrity": {"verified": True},
+    }))
+    validation = root / "validation" / "execution.json"
+    validation.parent.mkdir(parents=True, exist_ok=True)
+    validation.write_text(json.dumps({"status": "completed", "returncode": 0}))
+
+
+def test_single_metax_candidate_without_uuid_signature_is_unverified(tmp_path):
+    environment = metax_environment()
+    environment["device"]["devices"][0].pop("uuid")
+    write_single_run(tmp_path, environment)
+
+    overview = load_dashboard(tmp_path)["overview"]
+
+    assert overview["comparison_state"] == "unverified"
+    assert overview["best_improvement_pct"] is None
+
+
+def test_single_verified_metax_candidate_remains_comparable(tmp_path):
+    write_single_run(tmp_path, metax_environment())
+
+    view = load_dashboard(tmp_path)
+
+    assert view["overview"]["comparison_state"] == "comparable"
+    assert view["overview"]["best_improvement_pct"] == 5.0
+    # Device identity is private comparison evidence, not view content.
+    assert "GPU-example-0" not in json.dumps(view)
+
+
+def test_single_cuda_candidate_keeps_existing_signature_contract(tmp_path):
+    environment = {
+        "host": {"platform": "synthetic"},
+        "target_python": {"environment": {
+            "python": "3.11",
+            "packages": {"torch": "torch-version", "vllm": "vllm-version"},
+        }},
+        "device": {
+            "status": "available",
+            "selection_verified": True,
+            "devices": [{"index": "0", "uuid": "GPU-example", "name": "example-gpu",
+                         "driver_version": "driver-version"}],
+        },
+    }
+    write_single_run(tmp_path, environment, backend="cuda")
+
+    overview = load_dashboard(tmp_path)["overview"]
+
+    assert overview["comparison_state"] == "comparable"
+    assert overview["best_improvement_pct"] == 5.0
+
+
 @pytest.mark.parametrize("change", ["missing_source", "changed_source", "wrong_candidate",
                                     "bad_quality", "too_many_samples", "negative_metric"])
 def test_external_contract_rejects_invalid_provenance_or_values(tmp_path, change):
