@@ -4,6 +4,7 @@ import platform
 import re
 
 from .cuda import inspect_devices as inspect_cuda
+from .metax import inspect_metax
 from .mlx import inspect_devices as inspect_mlx
 
 
@@ -139,6 +140,7 @@ PLATFORM_PROBES = {
     "cuda": inspect_cuda,
     "rocm": inspect_rocm,
     "ascend": inspect_ascend,
+    "metax": inspect_metax,
     "mlx": inspect_mlx,
 }
 

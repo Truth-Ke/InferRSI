@@ -132,7 +132,7 @@ def _common(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--device-model",
-        help="Expected CUDA device model or Apple Silicon chip (case-insensitive match)",
+        help="Expected device model or Apple Silicon chip (case-insensitive match)",
     )
     parser.add_argument(
         "--python", default=sys.executable, help="Python used for target package inspection"

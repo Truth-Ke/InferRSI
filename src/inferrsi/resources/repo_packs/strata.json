@@ -10,7 +10,8 @@
   "backend_compatibility": {
     "cuda": "unverified",
     "rocm": "unverified",
-    "ascend": "unverified"
+    "ascend": "unverified",
+    "metax": "unverified"
   },
   "notes": [
     "This descriptor indexes imported knowledge and does not provide a built-in model launcher or a validated accelerator matrix.",

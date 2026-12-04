@@ -55,6 +55,19 @@ NPC_TABLE = (
 )
 
 
+MX_SMI_INFO = (
+    "+----------------------------------------------------------------------------------------+\n"
+    "| MX-SMI 2.3.4                       Kernel Mode Driver Version: 2.15.9           |\n"
+    "| MACA Version: 3.8.2.6              BIOS Version: 1.25.1.0                       |\n"
+    "+----------------------------------------------------------------------------------------+\n"
+)
+
+MX_SMI_ROWS = (
+    "GPU#0    MXC500      0000:08:00.0   Available (UUID: GPU-f0e27b94)\n"
+    "GPU#1    MXC500      0000:09:00.0   Available (UUID: GPU-9b13893a)\n"
+)
+
+
 class InspectionTests(unittest.TestCase):
     def inspect_cuda(self, rows, ids=("0",), model=None):
         def command(argv):
@@ -186,6 +199,84 @@ class InspectionTests(unittest.TestCase):
         self.assertFalse(result["device"]["selection_verified"])
         self.assertNotEqual(result["device"]["status"], "available")
 
+    def inspect_metax(self, info, rows=MX_SMI_ROWS, ids=("0",), model="MXC500",
+                      returncode=0):
+        def command(argv):
+            if "-c" in argv:
+                stdout = json.dumps({"python": "test", "packages": {}})
+            elif argv == ["mx-smi"]:
+                return {"argv": argv, "returncode": returncode, "stdout": info,
+                        "stderr": ""}
+            else:
+                stdout = rows
+            return {"argv": argv, "returncode": 0, "stdout": stdout, "stderr": ""}
+
+        with (
+            patch(
+                "inferrsi.apps.host.prepared_environment.repository_identity",
+                return_value={"available": True, "head": "test"},
+            ),
+            patch("inferrsi.apps.host.prepared_environment._command", side_effect=command),
+        ):
+            return inspect_environment(
+                ".", "sglang", "metax", device_ids=ids, device_model=model
+            )
+
+    def test_metax_versions_come_from_labelled_fields_not_the_tool_version(self):
+        result = self.inspect_metax(MX_SMI_INFO)
+        metax = result["metax"]
+        self.assertEqual(metax["driver_version"], "2.15.9")
+        self.assertEqual(metax["maca_version"], "3.8.2.6")
+        self.assertEqual(metax["tool_version"], "2.3.4")
+        self.assertEqual(metax["status"], "available")
+        # BIOS and MX-SMI versions are never promoted to driver/SDK facts.
+        self.assertNotIn("1.25.1.0", (metax["driver_version"], metax["maca_version"]))
+        self.assertEqual(result["device"]["status"], "available")
+        self.assertEqual(result["compatibility"], "unverified")
+
+    def test_metax_tool_version_is_never_the_driver_or_sdk_version(self):
+        metax = self.inspect_metax("| MX-SMI 2.3.4 |\n")["metax"]
+        self.assertEqual(metax["tool_version"], "2.3.4")
+        self.assertIsNone(metax["driver_version"])
+        self.assertIsNone(metax["maca_version"])
+        self.assertEqual(metax["status"], "incomplete")
+
+    def test_metax_absent_evidence_is_not_guessed(self):
+        failed = self.inspect_metax("", returncode=1)["metax"]
+        self.assertEqual(failed["status"], "unavailable")
+        self.assertIsNone(failed["driver_version"])
+        self.assertIsNone(failed["maca_version"])
+        unknown = self.inspect_metax("mx-smi: unrecognized output\n")["metax"]
+        self.assertEqual(unknown["status"], "incomplete")
+        self.assertIsNone(unknown["driver_version"])
+        self.assertIsNone(unknown["maca_version"])
+
+    def test_metax_summary_probe_does_not_echo_vendor_output(self):
+        metax = self.inspect_metax(MX_SMI_INFO)["metax"]
+        self.assertNotIn("stdout", metax)
+        self.assertNotIn("stderr", metax)
+        self.assertNotIn("MX-SMI 2.3.4", json.dumps(metax))
+
+    def test_metax_summary_probe_runs_only_for_metax(self):
+        seen = []
+
+        def command(argv):
+            seen.append(list(argv))
+            stdout = (json.dumps({"python": "test", "packages": {}}) if "-c" in argv
+                      else "0, GPU-A, NVIDIA A100, 999.0\n")
+            return {"argv": argv, "returncode": 0, "stdout": stdout, "stderr": ""}
+
+        with (
+            patch(
+                "inferrsi.apps.host.prepared_environment.repository_identity",
+                return_value={"available": True, "head": "test"},
+            ),
+            patch("inferrsi.apps.host.prepared_environment._command", side_effect=command),
+        ):
+            result = inspect_environment(".", "vllm_omni", "cuda", device_ids=("0",))
+        self.assertNotIn(["mx-smi"], seen)
+        self.assertNotIn("metax", result)
+
 
 class PythonInspectionTests(unittest.TestCase):
     def test_real_python_reports_requested_versions(self):
@@ -207,6 +298,9 @@ class PythonInspectionTests(unittest.TestCase):
             "vllm-afd-plugin",
             "vllm-rlt",
             "torch-npu",
+            "sglang",
+            "sglang-kernel",
+            "mcoplib",
             "nvidia-nccl-cu12",
             "nvidia-nccl-cu13",
             "nvidia-cuda-runtime-cu12",

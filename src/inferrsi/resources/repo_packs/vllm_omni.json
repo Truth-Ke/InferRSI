@@ -11,7 +11,8 @@
   "backend_compatibility": {
     "cuda": "unverified",
     "rocm": "unverified",
-    "ascend": "unverified"
+    "ascend": "unverified",
+    "metax": "unverified"
   },
   "notes": [
     "This descriptor does not claim a built-in model launcher or a validated accelerator matrix.",

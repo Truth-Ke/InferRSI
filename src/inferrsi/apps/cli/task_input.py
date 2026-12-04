@@ -87,7 +87,7 @@ FIELDS = (
     Field("environment", "device_ids", "ids", "--device-ids", "device_ids", default=(),
           help="Comma-separated caller-assigned device IDs"),
     Field("environment", "device_model", "text", "--device-model", "device_model",
-          help="Expected CUDA device model or Apple Silicon chip"),
+          help="Expected device model or Apple Silicon chip"),
     Field("environment", "python", "python", "--python", "python",
           help="Prepared Python runtime used for target package inspection"),
     Field("environment", "baseline_command", "command", "--baseline-command",

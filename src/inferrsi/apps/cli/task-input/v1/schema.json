@@ -175,6 +175,7 @@
                 "cuda",
                 "rocm",
                 "ascend",
+                "metax",
                 "mlx"
               ]
             }
@@ -197,7 +198,7 @@
           ]
         },
         "device_model": {
-          "description": "Expected CUDA device model or Apple Silicon chip (flag --device-model).",
+          "description": "Optional expected device model or Apple Silicon chip (flag --device-model).",
           "anyOf": [
             {
               "type": "null"

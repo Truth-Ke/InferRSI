@@ -10,6 +10,7 @@ from pathlib import Path
 from ...resources.repository_packs import repository_pack
 from .commands import probe_command
 from .platforms import inspect_device
+from .platforms.metax import inspect_runtime as inspect_metax_runtime
 from .targets import repository_identity
 
 
@@ -26,9 +27,12 @@ def inspect_environment(
 ) -> dict:
     repository = snapshot(Path(repo).resolve())
     python = python or sys.executable
+    metax_packages = "'sgl-kernel','triton','vllm-metax'," if backend == "metax" else ""
     package_code = (
         "import json,sys,importlib.metadata as m\n"
         "names=['torch','vllm','vllm-omni','vllm-afd-plugin','vllm-rlt','torch-npu',"
+        "'sglang','sglang-kernel','mcoplib',"
+        f"{metax_packages}"
         "'nvidia-nccl-cu12','nvidia-nccl-cu13','nvidia-cuda-runtime-cu12',"
         "'nvidia-cuda-runtime-cu13','mlx']\n"
         "packages={}\n"
@@ -60,6 +64,7 @@ def inspect_environment(
             key: os.environ.get(key)
             for key in (
                 "CUDA_VISIBLE_DEVICES",
+                "MACA_VISIBLE_DEVICES",
                 "HIP_VISIBLE_DEVICES",
                 "ROCR_VISIBLE_DEVICES",
                 "ASCEND_RT_VISIBLE_DEVICES",
@@ -71,4 +76,7 @@ def inspect_environment(
     }
     if repo_type is not None:
         report["repository_pack"] = repository_pack(repo_type)
+    if backend == "metax":
+        # Read-only, bounded summary probe. Other backends keep their exact facts.
+        report["metax"] = inspect_metax_runtime(command)
     return report

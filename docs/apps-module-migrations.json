@@ -671,6 +671,7 @@
       "docs/guides/module-layout.md",
       "src/inferrsi/apps/cli/__init__.py",
       "tests/apps/test_inspection.py",
+      "tests/apps/test_metax_discovery.py",
       "tests/repository/check_installed.py",
       "tests/repository/test_architecture_closed_loop.py",
       "tests/repository/test_first_wave_isolation_policy.py"

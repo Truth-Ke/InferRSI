@@ -19,9 +19,9 @@ optimization:
   plane: null                 # harness | model | infra: the one SIAS plane this step changes
 
 environment:
-  backend: null               # cpu | cuda | rocm | ascend | mlx (--backend)
+  backend: null               # cpu | cuda | rocm | ascend | metax | mlx (--backend)
   device_ids: null            # list of quoted device IDs, e.g. ["0", "1"] (--device-ids)
-  device_model: null          # expected CUDA device model or Apple Silicon chip (--device-model)
+  device_model: null          # expected device model or Apple Silicon chip (--device-model)
   python: null                # prepared Python runtime; a path is relative to this file (--python)
   baseline_command: null      # quoted argv string or list; {result} is the output path (--baseline-command)
   candidate_command: null     # quoted argv string or list (--candidate-command)
